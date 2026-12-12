@@ -11,13 +11,17 @@ same questions, and tenants never see each other's documents.
 
 Built in the open, one layer at a time. Done so far:
 
-- **BM25 baseline** — Okapi BM25, written out, dependency-free.
-- **Per-tenant isolation** — one index per tenant, so a search cannot return another tenant's text.
+- **BM25 baseline** — Okapi BM25, written out, dependency-free. recall@5 0.700.
+- **Dense vectors** — model2vec static embeddings (no torch, no API key). recall@5 1.000, MRR 0.910.
+- **Hybrid (RRF)** — reciprocal rank fusion of the two. Perfect recall, but *lower* MRR than vectors
+  alone on this corpus — a real result, written up in `evals/results.md`.
+- **Per-tenant isolation** — one index per tenant on every path, so a search cannot return another
+  tenant's text. Proven by a test.
 - **Eval harness + gate** — recall@k, MRR, nDCG@k on a labelled set; `raglab eval --check` exits
-  non-zero below the committed floor.
+  non-zero below the committed floor, per retriever.
 
-Next: dense vectors, hybrid (reciprocal rank fusion), a cross-encoder reranker, cited answers, and a
-browser demo. Each lands with its own before/after numbers.
+Next: a cross-encoder reranker over the high-recall hybrid candidates, cited answers, and a browser
+demo. Each lands with its own before/after numbers.
 
 ## Run it
 
@@ -25,16 +29,24 @@ No API keys, no network.
 
 ```bash
 uv sync
-uv run raglab search acme "my secret key leaked, make a new one"
-uv run raglab eval --k 5 --check
+uv run raglab search acme "my secret key leaked, make a new one"   # defaults to hybrid
+uv run raglab eval --retriever vector --check
 ```
 
 ## Results
 
-BM25 baseline on the labelled set (n=20, k=5) — numbers are reproduced by `uv run raglab eval`:
+Same labelled set (n=20, k=5), reproduced by `uv run raglab eval --retriever <name>`:
 
 <!-- results:start -->
-See `evals/baseline.md` for the current measured numbers and the gate floor.
+| retriever | recall@5 | MRR | nDCG@5 |
+| --- | --- | --- | --- |
+| BM25 | 0.700 | 0.633 | 0.650 |
+| vector | 1.000 | 0.910 | 0.932 |
+| hybrid (RRF) | 1.000 | 0.814 | 0.861 |
+
+Vectors fix BM25's vocabulary-mismatch misses; the RRF hybrid matches their recall but ranks
+slightly worse here, because fusing a strong retriever with a much weaker one by equal rank hurts.
+Full write-up and the gate floors are in [`evals/results.md`](evals/results.md).
 <!-- results:end -->
 
 ## License
