@@ -18,6 +18,9 @@ Built in the open, one layer at a time. Done so far:
 - **Feature reranker** — re-scores the high-recall hybrid pool with cosine + lexical features. It
   scored *lower* still (MRR 0.764): on this paraphrased corpus the lexical features hurt, and a test
   shows reordering by the dense score alone recovers vector-level precision. Honest finding, not a win.
+- **Cited answers** — returns the best-matching sentence from the top retrieved document with a
+  citation to it, and **abstains** when retrieval finds nothing rather than inventing an answer.
+  Extractive and keyless; a cross-encoder or LLM is the generative upgrade, same grounding contract.
 - **Per-tenant isolation** — one index per tenant on every path, so a search cannot return another
   tenant's text. Proven by a test across all four retrievers.
 - **Eval harness + gate** — recall@k, MRR, nDCG@k on a labelled set; `raglab eval --check` exits
@@ -33,6 +36,7 @@ No API keys, no network.
 ```bash
 uv sync
 uv run raglab search acme "my secret key leaked, make a new one"   # defaults to hybrid
+uv run raglab answer acme "my login stopped working, reset it"     # grounded, cited answer
 uv run raglab eval --retriever vector --check
 ```
 

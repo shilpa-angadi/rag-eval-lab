@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import typer
 
+from raglab.answer import answer_query
 from raglab.bm25 import Retriever
 from raglab.eval import GateThresholds, SupportsSearch, check_gate, run_eval
 from raglab.hybrid import HybridRetriever
@@ -47,6 +48,15 @@ def search(tenant: str, query: str, k: int = 5, retriever: str = "hybrid") -> No
         raise typer.Exit(code=0)
     for rank, sd in enumerate(results, start=1):
         typer.echo(f"{rank:>2}. {sd.score:7.3f}  {sd.document.doc_id}  {sd.document.title}")
+
+
+@app.command()
+def answer(tenant: str, query: str, retriever: str = "rerank", k: int = 3) -> None:
+    """Answer QUERY for TENANT from the retrieved docs, with a citation (or abstain)."""
+    result = answer_query(build(retriever), tenant, query, k=k)
+    typer.echo(result.text)
+    if result.grounded:
+        typer.echo(f"   sources: {', '.join(result.citations)}")
 
 
 @app.command(name="eval")
