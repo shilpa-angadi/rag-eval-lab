@@ -13,12 +13,14 @@ from raglab.corpus import load_corpus
 from raglab.eval import SupportsSearch
 from raglab.evalset import EVAL_QUERIES
 from raglab.hybrid import HybridRetriever
+from raglab.rerank import RerankRetriever
 from raglab.vector import VectorRetriever
 
 RETRIEVERS: dict[str, Callable[[], SupportsSearch]] = {
     "bm25": Retriever,
     "vector": VectorRetriever,
     "hybrid": HybridRetriever,
+    "rerank": RerankRetriever,
 }
 
 

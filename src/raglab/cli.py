@@ -11,6 +11,7 @@ import typer
 from raglab.bm25 import Retriever
 from raglab.eval import GateThresholds, SupportsSearch, check_gate, run_eval
 from raglab.hybrid import HybridRetriever
+from raglab.rerank import RerankRetriever
 from raglab.vector import VectorRetriever
 
 app = typer.Typer(add_completion=False, help="Hybrid-search RAG eval lab.")
@@ -21,6 +22,7 @@ GATES: dict[str, GateThresholds] = {
     "bm25": GateThresholds(recall_at_k=0.65, mrr=0.58, ndcg_at_k=0.60),
     "vector": GateThresholds(recall_at_k=0.95, mrr=0.85, ndcg_at_k=0.88),
     "hybrid": GateThresholds(recall_at_k=0.95, mrr=0.75, ndcg_at_k=0.80),
+    "rerank": GateThresholds(recall_at_k=0.95, mrr=0.70, ndcg_at_k=0.78),
 }
 
 
@@ -31,7 +33,9 @@ def build(retriever: str) -> SupportsSearch:
         return VectorRetriever()
     if retriever == "hybrid":
         return HybridRetriever()
-    raise typer.BadParameter(f"unknown retriever {retriever!r}; use bm25, vector or hybrid")
+    if retriever == "rerank":
+        return RerankRetriever()
+    raise typer.BadParameter(f"unknown retriever {retriever!r}; use bm25, vector, hybrid or rerank")
 
 
 @app.command()

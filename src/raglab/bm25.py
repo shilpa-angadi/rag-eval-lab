@@ -68,6 +68,11 @@ class BM25Index:
         scored.sort(key=lambda s: (-s.score, s.document.doc_id))
         return scored[:k]
 
+    def score_map(self, query: str) -> dict[str, float]:
+        """Raw BM25 score for every document, keyed by doc id. Used by the reranker as one feature."""
+        terms = tokenize(query)
+        return {d.doc_id: self._score(terms, i) for i, d in enumerate(self._documents)}
+
 
 class Retriever:
     """Per-tenant BM25 retrieval. ``search`` is scoped to one tenant and cannot cross tenants."""

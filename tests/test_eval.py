@@ -4,6 +4,7 @@ from raglab.bm25 import Retriever
 from raglab.cli import GATES
 from raglab.eval import GateThresholds, check_gate, run_eval
 from raglab.hybrid import HybridRetriever
+from raglab.rerank import RerankRetriever
 from raglab.vector import VectorRetriever
 
 
@@ -39,6 +40,7 @@ def test_each_gate_passes_at_its_committed_floor() -> None:
     assert check_gate(run_eval(Retriever(), k=5), GATES["bm25"]) == []
     assert check_gate(run_eval(VectorRetriever(), k=5), GATES["vector"]) == []
     assert check_gate(run_eval(HybridRetriever(), k=5), GATES["hybrid"]) == []
+    assert check_gate(run_eval(RerankRetriever(), k=5), GATES["rerank"]) == []
 
 
 def test_gate_can_fail() -> None:

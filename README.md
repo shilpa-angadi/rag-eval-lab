@@ -15,13 +15,16 @@ Built in the open, one layer at a time. Done so far:
 - **Dense vectors** — model2vec static embeddings (no torch, no API key). recall@5 1.000, MRR 0.910.
 - **Hybrid (RRF)** — reciprocal rank fusion of the two. Perfect recall, but *lower* MRR than vectors
   alone on this corpus — a real result, written up in `evals/results.md`.
+- **Feature reranker** — re-scores the high-recall hybrid pool with cosine + lexical features. It
+  scored *lower* still (MRR 0.764): on this paraphrased corpus the lexical features hurt, and a test
+  shows reordering by the dense score alone recovers vector-level precision. Honest finding, not a win.
 - **Per-tenant isolation** — one index per tenant on every path, so a search cannot return another
-  tenant's text. Proven by a test.
+  tenant's text. Proven by a test across all four retrievers.
 - **Eval harness + gate** — recall@k, MRR, nDCG@k on a labelled set; `raglab eval --check` exits
   non-zero below the committed floor, per retriever.
 
-Next: a cross-encoder reranker over the high-recall hybrid candidates, cited answers, and a browser
-demo. Each lands with its own before/after numbers.
+Next: a true cross-encoder reranker (the upgrade the feature reranker points to), cited answers, and
+a browser demo. Each lands with its own before/after numbers.
 
 ## Run it
 
@@ -43,10 +46,12 @@ Same labelled set (n=20, k=5), reproduced by `uv run raglab eval --retriever <na
 | BM25 | 0.700 | 0.633 | 0.650 |
 | vector | 1.000 | 0.910 | 0.932 |
 | hybrid (RRF) | 1.000 | 0.814 | 0.861 |
+| rerank | 1.000 | 0.764 | 0.824 |
 
-Vectors fix BM25's vocabulary-mismatch misses; the RRF hybrid matches their recall but ranks
-slightly worse here, because fusing a strong retriever with a much weaker one by equal rank hurts.
-Full write-up and the gate floors are in [`evals/results.md`](evals/results.md).
+Vectors fix BM25's vocabulary-mismatch misses. The RRF hybrid matches their recall but ranks
+slightly worse, and the feature reranker worse still — on this paraphrased corpus the lexical signals
+hurt, and the dense score alone is best. The full write-up (and proof of *why* the reranker loses) is
+in [`evals/results.md`](evals/results.md).
 <!-- results:end -->
 
 ## License
