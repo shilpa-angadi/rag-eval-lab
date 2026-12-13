@@ -1,0 +1,53 @@
+name: demo
+
+# Re-records the terminal demo GIF whenever the CLI, the demo tape or the corpus change, and
+# force-pushes it to the orphan `demo-media` branch that the README embeds. Keeping the recording in
+# CI means it can never drift from the code it demonstrates.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/raglab/**"
+      - "demo/demo.tape"
+      - ".github/workflows/demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-media
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - name: Install ffmpeg, ttyd and vhs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          curl -sSL https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 -o /usr/local/bin/ttyd
+          chmod +x /usr/local/bin/ttyd
+          curl -sSL https://github.com/charmbracelet/vhs/releases/download/v2.0.0/vhs_2.0.0_amd64.deb -o vhs.deb
+          sudo apt-get install -y ./vhs.deb
+      - name: Warm the model cache so it is not downloaded on camera
+        run: uv run raglab search acme "warm up" --retriever vector >/dev/null
+      - name: Record
+        run: vhs demo/demo.tape
+      - name: Publish to demo-media branch
+        run: |
+          git config user.name "Shilpa Angadi"
+          git config user.email "7709654+shilpa-angadi@users.noreply.github.com"
+          git checkout --orphan demo-media
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          mkdir -p _out && cp demo/demo.gif _out/demo.gif
+          find . -maxdepth 1 -not -name '.git' -not -name '_out' -not -name '.' -exec rm -rf {} +
+          mv _out/demo.gif demo.gif && rmdir _out
+          git add demo.gif
+          git commit -m "Update demo recording"
+          git push --force origin demo-media

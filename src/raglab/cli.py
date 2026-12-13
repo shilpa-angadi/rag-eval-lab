@@ -51,8 +51,13 @@ def search(tenant: str, query: str, k: int = 5, retriever: str = "hybrid") -> No
 
 
 @app.command()
-def answer(tenant: str, query: str, retriever: str = "rerank", k: int = 3) -> None:
-    """Answer QUERY for TENANT from the retrieved docs, with a citation (or abstain)."""
+def answer(tenant: str, query: str, retriever: str = "vector", k: int = 3) -> None:
+    """Answer QUERY for TENANT from the retrieved docs, with a citation (or abstain).
+
+    Defaults to the ``vector`` retriever: on the labelled set it has the best top-1 (MRR 0.910),
+    and the answer layer extracts from the top-1 doc, so the retriever the evals rank highest is the
+    right one here — not ``rerank``, which the same evals show is worse (see evals/results.md).
+    """
     result = answer_query(build(retriever), tenant, query, k=k)
     typer.echo(result.text)
     if result.grounded:

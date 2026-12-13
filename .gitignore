@@ -13,8 +13,28 @@ build/
 .coverage
 htmlcov/
 
-# Local-only notes (never committed)
+# Local-only notes, plans and walkthroughs (never committed; public docs stay tracked)
 .local/
+local/
+private/
+scratch/
+notes/
+.claude/
+CLAUDE.md
+AGENTS.md
+PORTFOLIO_PLAN*.md
+ROLE_GAPS*.md
+NOTES*.md
+TODO*.md
+PLAN*.md
+*WALKTHROUGH*.md
+*walkthrough*.md
+*INTERVIEW*.md
+*.private.md
+
+# Demo artifacts: the tape is tracked; the rendered GIF lives on the demo-media branch (CI-built)
+demo/*.gif
+demo/*.mp4
 
 # OS / editor
 .DS_Store
